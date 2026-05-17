@@ -51,6 +51,13 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Skip profile DB lookup on login page — faster; login handler routes after sign-in
+  if (user && pathname === "/login") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/dashboard";
+    return NextResponse.redirect(url);
+  }
+
   if (user) {
     let hasProfile = false;
     try {
@@ -66,12 +73,6 @@ export async function updateSession(request: NextRequest) {
       hasProfile = Boolean(profile);
     } catch (err) {
       console.error("Middleware profile lookup error:", err);
-    }
-
-    if (pathname === "/login") {
-      const url = request.nextUrl.clone();
-      url.pathname = hasProfile ? "/dashboard" : "/setup";
-      return NextResponse.redirect(url);
     }
 
     if (!hasProfile && !pathname.startsWith("/setup")) {

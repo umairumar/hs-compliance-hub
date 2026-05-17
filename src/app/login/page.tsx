@@ -1,12 +1,12 @@
 "use client";
 
-import { createClient } from "@/lib/supabase/client";
+import { createClient, getSupabaseConfigError, withTimeout } from "@/lib/supabase/client";
+import { friendlyAuthError } from "@/lib/auth-errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Shield, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const highlights = [
   "Daily & weekly checks across all centres",
@@ -15,45 +15,63 @@ const highlights = [
 ];
 
 export default function LoginPage() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [configError, setConfigError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setConfigError(getSupabaseConfigError());
+  }, []);
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
 
-    const supabase = createClient();
-    const { error: authError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (authError) {
-      setError(authError.message);
+    const envErr = getSupabaseConfigError();
+    if (envErr) {
+      setError(envErr);
       setLoading(false);
       return;
     }
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    try {
+      const supabase = createClient();
+      const normalizedEmail = email.trim().toLowerCase();
 
-    if (user) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("id")
-        .eq("id", user.id)
-        .maybeSingle();
+      const { error: authError } = await withTimeout(
+        supabase.auth.signInWithPassword({
+          email: normalizedEmail,
+          password,
+        }),
+      );
 
-      router.push(profile ? "/dashboard" : "/setup");
-    } else {
-      router.push("/login");
+      if (authError) {
+        setError(friendlyAuthError(authError.message));
+        setLoading(false);
+        return;
+      }
+
+      const {
+        data: { session },
+      } = await withTimeout(supabase.auth.getSession(), 10000);
+
+      if (!session) {
+        setError(
+          "Signed in but session was not saved. Allow cookies for this site, or check Supabase Auth URL settings include your Vercel domain.",
+        );
+        setLoading(false);
+        return;
+      }
+
+      window.location.assign("/dashboard");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Sign-in failed";
+      setError(friendlyAuthError(message));
+      setLoading(false);
     }
-    router.refresh();
   }
 
   return (
@@ -92,10 +110,16 @@ export default function LoginPage() {
             <p className="text-slate-500">HS Compliance Hub</p>
           </div>
 
-          <div className="hidden lg:block mb-8">
+          <div className="mb-8 hidden lg:block">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">Welcome back</h1>
             <p className="mt-1 text-slate-500">Sign in to your compliance dashboard</p>
           </div>
+
+          {configError && (
+            <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              {configError}
+            </div>
+          )}
 
           <form onSubmit={handleLogin} className="space-y-5 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xl shadow-slate-200/40 sm:p-8">
             <Input
@@ -107,6 +131,7 @@ export default function LoginPage() {
               required
               autoComplete="email"
               placeholder="you@organisation.com"
+              disabled={loading || Boolean(configError)}
             />
             <Input
               label="Password"
@@ -116,11 +141,17 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="current-password"
+              disabled={loading || Boolean(configError)}
             />
             {error && (
               <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
             )}
-            <Button type="submit" disabled={loading} className="w-full" size="lg">
+            <Button
+              type="submit"
+              disabled={loading || Boolean(configError)}
+              className="w-full"
+              size="lg"
+            >
               {loading ? "Signing in…" : "Sign in"}
             </Button>
           </form>

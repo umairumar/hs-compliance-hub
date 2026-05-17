@@ -1,0 +1,4 @@
+email,full_name,password,role,region_code,centre_code
+site.lse001@yourorg.org,LSE Example Centre Manager,ChangeMe123!,site_manager,LSE,LSE-001
+site.mid015@yourorg.org,Midlands Example Site,ChangeMe123!,site_manager,MID,MID-015
+region.ne@yourorg.org,North East Regional Lead,ChangeMe123!,region_manager,NEY,

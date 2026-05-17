@@ -3,7 +3,7 @@ import { EmptyState } from "@/components/layout/empty-state";
 import { TaskStatusSelect } from "@/components/tasks/task-status-select";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
-import { requireProfile } from "@/lib/auth";
+import { canCreateTasks, isReadOnlyRole, requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { Task } from "@/lib/database.types";
 import { formatDate } from "@/lib/utils";
@@ -39,11 +39,12 @@ export default async function TasksPage() {
 
   const { data: tasks } = await query;
 
-  const canCreate = profile.role === "uk_admin";
+  const canCreate = canCreateTasks(profile.role);
   const canEditStatus =
-    profile.role === "uk_admin" ||
-    profile.role === "region_manager" ||
-    profile.role === "site_manager";
+    !isReadOnlyRole(profile.role) &&
+    (profile.role === "uk_admin" ||
+      profile.role === "region_manager" ||
+      profile.role === "site_manager");
 
   return (
     <div className="space-y-8">

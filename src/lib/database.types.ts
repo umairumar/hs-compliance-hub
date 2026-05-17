@@ -1,9 +1,14 @@
-export type UserRole = "uk_admin" | "region_manager" | "site_manager";
-export type CheckFrequency = "daily" | "weekly";
+export type UserRole = "uk_admin" | "region_manager" | "site_manager" | "trustee";
+export type CheckFrequency = "daily" | "weekly" | "monthly";
 export type CheckStatus = "pending" | "completed" | "overdue" | "skipped";
 export type ConcernStatus = "open" | "in_review" | "resolved" | "closed";
 export type ConcernPriority = "low" | "medium" | "high" | "critical";
 export type TaskStatus = "open" | "in_progress" | "completed" | "cancelled";
+export type UrgentNoticeStatus =
+  | "open"
+  | "in_progress"
+  | "awaiting_feedback"
+  | "closed";
 
 export interface Region {
   id: string;
@@ -78,6 +83,20 @@ export interface Task {
   status: TaskStatus;
   due_date: string | null;
   created_at: string;
+}
+
+export interface UrgentNotice {
+  id: string;
+  centre_id: string;
+  title: string;
+  description: string;
+  due_date: string | null;
+  status: UrgentNoticeStatus;
+  feedback_required: boolean;
+  feedback_text: string | null;
+  feedback_submitted_at: string | null;
+  created_at: string;
+  centres?: Centre;
 }
 
 export interface Document {

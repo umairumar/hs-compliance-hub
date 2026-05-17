@@ -42,17 +42,48 @@ export async function requireProfile(): Promise<Profile> {
   return profile;
 }
 
+export async function requireRole(...roles: UserRole[]): Promise<Profile> {
+  const profile = await requireProfile();
+  if (!roles.includes(profile.role)) redirect("/dashboard");
+  return profile;
+}
+
 export function roleLabel(role: UserRole): string {
   const labels: Record<UserRole, string> = {
     uk_admin: "UK Administrator",
     region_manager: "Regional Manager",
     site_manager: "Site Manager",
+    trustee: "Trustee (read-only)",
   };
   return labels[role];
 }
 
+export function isReadOnlyRole(role: UserRole): boolean {
+  return role === "trustee";
+}
+
+export function canManageUsers(role: UserRole): boolean {
+  return role === "uk_admin";
+}
+
+export function canManageTemplates(role: UserRole): boolean {
+  return role === "uk_admin";
+}
+
+export function canCreateTasks(role: UserRole): boolean {
+  return role === "uk_admin" || role === "region_manager";
+}
+
+export function canCreateNotices(role: UserRole): boolean {
+  return role === "uk_admin" || role === "region_manager";
+}
+
+export function canViewReports(role: UserRole): boolean {
+  return role === "uk_admin" || role === "trustee";
+}
+
 export function canAccessRegion(profile: Profile, regionId: string): boolean {
-  if (profile.role === "uk_admin") return true;
+  if (profile.role === "uk_admin" || profile.role === "trustee") return true;
   if (profile.role === "region_manager") return profile.region_id === regionId;
   return false;
 }

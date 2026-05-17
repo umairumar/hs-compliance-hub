@@ -7,13 +7,16 @@ import {
   Building2,
   CheckSquare,
   ClipboardList,
+  FileBarChart,
   FileText,
   LayoutDashboard,
   ListTodo,
   Map,
+  Megaphone,
   Shield,
   Upload,
   CalendarClock,
+  Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { UserRole } from "@/lib/database.types";
@@ -21,6 +24,7 @@ import type { UserRole } from "@/lib/database.types";
 const baseNav = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/checks", label: "Checks", icon: CheckSquare },
+  { href: "/notices", label: "Urgent notices", icon: Megaphone },
   { href: "/concerns", label: "Concerns", icon: AlertTriangle },
   { href: "/tasks", label: "Tasks", icon: ListTodo },
   { href: "/documents", label: "Documents", icon: FileText },
@@ -28,23 +32,34 @@ const baseNav = [
 
 const roleNav: Record<UserRole, { href: string; label: string; icon: typeof Map }[]> = {
   uk_admin: [
+    { href: "/reports", label: "Reports", icon: FileBarChart },
     { href: "/regions", label: "Regions", icon: Map },
     { href: "/centres", label: "All centres", icon: Building2 },
     { href: "/centres/import", label: "Import centres", icon: Upload },
+    { href: "/admin/users", label: "Users", icon: Users },
+    { href: "/admin/users/import", label: "Import users", icon: Upload },
     { href: "/admin/checks", label: "Schedule checks", icon: CalendarClock },
     { href: "/templates", label: "Check templates", icon: ClipboardList },
   ],
   region_manager: [
     { href: "/regions", label: "My region", icon: Map },
     { href: "/centres", label: "Centres", icon: Building2 },
+    { href: "/tasks/new", label: "Assign task", icon: ListTodo },
+    { href: "/notices/new", label: "Issue notice", icon: Megaphone },
   ],
-  site_manager: [],
+  site_manager: [{ href: "/centres", label: "My centre", icon: Building2 }],
+  trustee: [
+    { href: "/reports", label: "Reports", icon: FileBarChart },
+    { href: "/regions", label: "Regions", icon: Map },
+    { href: "/centres", label: "All centres", icon: Building2 },
+  ],
 };
 
 const roleLabels: Record<UserRole, string> = {
   uk_admin: "UK Admin",
   region_manager: "Regional",
   site_manager: "Site",
+  trustee: "Trustee",
 };
 
 export function Sidebar({ role }: { role: UserRole }) {
@@ -82,7 +97,7 @@ export function Sidebar({ role }: { role: UserRole }) {
         {adminItems.length > 0 && (
           <div>
             <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
-              Administration
+              {role === "trustee" ? "Governance" : "Administration"}
             </p>
             <ul className="space-y-0.5">
               {adminItems.map(({ href, label, icon: Icon }) => (

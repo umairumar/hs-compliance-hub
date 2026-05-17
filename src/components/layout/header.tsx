@@ -11,6 +11,7 @@ function roleLabel(role: UserRole): string {
     uk_admin: "UK Administrator",
     region_manager: "Regional Manager",
     site_manager: "Site Manager",
+    trustee: "Trustee (read-only)",
   };
   return labels[role];
 }
