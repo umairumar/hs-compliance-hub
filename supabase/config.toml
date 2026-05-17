@@ -1,0 +1,11 @@
+# Minimal Supabase local config — run `supabase init` to extend
+project_id = "hs-compliance-hub"
+
+[api]
+enabled = true
+
+[db]
+port = 54322
+
+[storage]
+enabled = true
