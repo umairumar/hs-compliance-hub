@@ -43,7 +43,9 @@ export async function updateSession(request: NextRequest) {
   const isPublicRoute =
     pathname.startsWith("/login") ||
     pathname === "/" ||
-    pathname.startsWith("/setup");
+    pathname.startsWith("/setup") ||
+    pathname.startsWith("/pricing") ||
+    pathname.startsWith("/onboarding");
 
   if (!user && !isPublicRoute) {
     const url = request.nextUrl.clone();
@@ -51,19 +53,14 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Skip profile DB lookup on login page — faster; login handler routes after sign-in
-  if (user && pathname === "/login") {
-    const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
-    return NextResponse.redirect(url);
-  }
+  let profileRole: string | null = null;
+  let hasProfile = false;
 
   if (user) {
-    let hasProfile = false;
     try {
       const { data: profile, error } = await supabase
         .from("profiles")
-        .select("id")
+        .select("id, role")
         .eq("id", user.id)
         .maybeSingle();
 
@@ -71,21 +68,45 @@ export async function updateSession(request: NextRequest) {
         console.error("Middleware profile lookup failed:", error.message);
       }
       hasProfile = Boolean(profile);
+      profileRole = profile?.role ?? null;
     } catch (err) {
       console.error("Middleware profile lookup error:", err);
     }
+  }
 
-    if (!hasProfile && !pathname.startsWith("/setup")) {
-      const url = request.nextUrl.clone();
-      url.pathname = "/setup";
-      return NextResponse.redirect(url);
-    }
+  if (user && pathname === "/login") {
+    const url = request.nextUrl.clone();
+    url.pathname = profileRole === "platform_admin" ? "/platform" : "/dashboard";
+    return NextResponse.redirect(url);
+  }
 
-    if (hasProfile && pathname.startsWith("/setup")) {
-      const url = request.nextUrl.clone();
-      url.pathname = "/dashboard";
-      return NextResponse.redirect(url);
-    }
+  if (user && pathname.startsWith("/platform") && profileRole !== "platform_admin") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/dashboard";
+    return NextResponse.redirect(url);
+  }
+
+  if (
+    user &&
+    profileRole === "platform_admin" &&
+    !pathname.startsWith("/platform") &&
+    !isPublicRoute
+  ) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/platform";
+    return NextResponse.redirect(url);
+  }
+
+  if (user && !hasProfile && !pathname.startsWith("/setup") && !isPublicRoute) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/setup";
+    return NextResponse.redirect(url);
+  }
+
+  if (user && hasProfile && pathname.startsWith("/setup")) {
+    const url = request.nextUrl.clone();
+    url.pathname = profileRole === "platform_admin" ? "/platform" : "/dashboard";
+    return NextResponse.redirect(url);
   }
 
   return supabaseResponse;

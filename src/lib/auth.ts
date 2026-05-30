@@ -48,18 +48,27 @@ export async function requireRole(...roles: UserRole[]): Promise<Profile> {
   return profile;
 }
 
+export async function requirePlatformAdmin(): Promise<Profile> {
+  return requireRole("platform_admin");
+}
+
 export function roleLabel(role: UserRole): string {
   const labels: Record<UserRole, string> = {
     uk_admin: "UK Administrator",
     region_manager: "Regional Manager",
     site_manager: "Site Manager",
     trustee: "Trustee (read-only)",
+    platform_admin: "Platform Administrator",
   };
   return labels[role];
 }
 
 export function isReadOnlyRole(role: UserRole): boolean {
   return role === "trustee";
+}
+
+export function isPlatformAdmin(role: UserRole): boolean {
+  return role === "platform_admin";
 }
 
 export function canManageUsers(role: UserRole): boolean {
