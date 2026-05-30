@@ -1,4 +1,18 @@
-export type UserRole = "uk_admin" | "region_manager" | "site_manager" | "trustee";
+export type UserRole =
+  | "uk_admin"
+  | "region_manager"
+  | "site_manager"
+  | "trustee"
+  | "platform_admin";
+
+export type SubscriptionStatus =
+  | "trialing"
+  | "active"
+  | "past_due"
+  | "canceled"
+  | "incomplete";
+
+export type PlanCode = "starter" | "growth" | "enterprise";
 export type CheckFrequency = "daily" | "weekly" | "monthly";
 export type CheckStatus = "pending" | "completed" | "overdue" | "skipped";
 export type ConcernStatus = "open" | "in_review" | "resolved" | "closed";
@@ -37,7 +51,54 @@ export interface Profile {
   role: UserRole;
   region_id: string | null;
   centre_id: string | null;
+  organization_id: string | null;
   is_active: boolean;
+}
+
+export interface Organization {
+  id: string;
+  name: string;
+  slug: string;
+  plan_code: PlanCode;
+  subscription_status: SubscriptionStatus;
+  stripe_customer_id: string | null;
+  billing_email: string | null;
+  current_period_end: string | null;
+  created_at: string;
+}
+
+export interface SubscriptionPlan {
+  code: string;
+  name: string;
+  description: string | null;
+  price_monthly_gbp: number;
+  max_centres: number | null;
+  max_users: number | null;
+  features: string[];
+}
+
+export interface Coupon {
+  id: string;
+  code: string;
+  description: string | null;
+  percent_off: number | null;
+  amount_off_gbp: number | null;
+  max_redemptions: number | null;
+  redemption_count: number;
+  valid_until: string | null;
+  is_active: boolean;
+}
+
+export interface EmailCampaign {
+  id: string;
+  subject: string;
+  body_html: string;
+  status: "draft" | "scheduled" | "sent" | "cancelled";
+  audience: string;
+  scheduled_for: string | null;
+  sent_at: string | null;
+  recipient_count: number;
+  created_at: string;
 }
 
 export interface CheckTemplate {

@@ -53,6 +53,7 @@ const roleNav: Record<UserRole, { href: string; label: string; icon: typeof Map 
     { href: "/regions", label: "Regions", icon: Map },
     { href: "/centres", label: "All centres", icon: Building2 },
   ],
+  platform_admin: [],
 };
 
 const roleLabels: Record<UserRole, string> = {
@@ -60,6 +61,7 @@ const roleLabels: Record<UserRole, string> = {
   region_manager: "Regional",
   site_manager: "Site",
   trustee: "Trustee",
+  platform_admin: "Platform",
 };
 
 export function Sidebar({ role }: { role: UserRole }) {

@@ -40,8 +40,13 @@ export default function HomePage() {
           concern management — from site level to UK-wide oversight.
         </p>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-          <Link href="/login">
+          <Link href="/pricing">
             <Button size="lg">Get started</Button>
+          </Link>
+          <Link href="/login">
+            <Button size="lg" variant="secondary">
+              Sign in
+            </Button>
           </Link>
         </div>
       </section>
